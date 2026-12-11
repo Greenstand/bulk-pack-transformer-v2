@@ -20,6 +20,7 @@ describe('Session Model', () => {
       'check_in_photo_url',
       'track_url',
       'organization',
+      'organization_id',
       'bulk_pack_file_name',
       'start_time',
       'bulk_pack_version',
@@ -47,10 +48,30 @@ describe('Session Model', () => {
     delete sessionObject.key;
     expect(axiosStub).calledWith('sessionUrl/session', {
       ...sessionObject,
+      organization_id: undefined,
       bulk_pack_file_name: 'bulk_pack_file_name',
       bulk_pack_version: 'v2',
     });
     axiosStub.restore();
     sessionUrlStub.restore();
+  });
+
+  it('should pass organization_id through to field-data', async () => {
+    const axiosStub = sinon.stub(axios, 'post');
+    const sessionUrlStub = sinon.stub(config, 'treetrackerFieldDataUrl');
+    sessionUrlStub.get(() => 'sessionUrl');
+
+    await createSession({ id: 'id', organization_id: '178', key: 'k' });
+    expect(axiosStub.firstCall.args[1].organization_id).to.equal('178');
+
+    axiosStub.restore();
+    sessionUrlStub.restore();
+  });
+
+  it('should not send organization_id when the app sent none', async () => {
+    const session = Session({ id: 'id', key: 'k' });
+    expect(JSON.parse(JSON.stringify(session))).to.not.have.key(
+      'organization_id',
+    );
   });
 });
