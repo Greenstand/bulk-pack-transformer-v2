@@ -1,7 +1,10 @@
 images:
 - name: greenstand/bulk-pack-transformer-v2
   newTag: 1.3.16
+patchesStrategicMerge:
+- deployment.yaml
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
 - ../../base
+- tracks-s3-write-key-sealed-secret.yaml
